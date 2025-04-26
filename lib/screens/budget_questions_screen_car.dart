@@ -122,36 +122,44 @@ class _QuestionScreenState extends State<QuestionScreen> with SingleTickerProvid
       ),
 
       // "Devam Et" butonunu sabitliyoruz
-      bottomNavigationBar: SafeArea( // Butonların taşmasını engeller
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
-          child: ElevatedButton(
-            onPressed: selectedBudgetRange.isEmpty
-                ? null // Eğer seçim yapılmamışsa buton pasif
-                : () {
-              // Devam et butonuna tıklanırsa yönlendirme işlemi yapılacak
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ShiftTypeScreen(
-                    selectedBudget: selectedBudgetRange,
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+            child: SizedBox(
+              width: double.infinity, // Ekran genişliğini tamamen kaplasın
+              child: ElevatedButton(
+                onPressed: selectedBudgetRange.isEmpty
+                    ? null
+                    : () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ShiftTypeScreen(
+                        selectedBudget: selectedBudgetRange,
+                      ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 18), // Sadece dikey padding veriyoruz
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 5,
+                ),
+                child: Text(
+                  'Devam Et',
+                  style: TextStyle(
+                    fontSize: 18, // Yazı boyutu artırıldı, daha okunabilir
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              );
-            },
-            child: Text('Devam Et'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue, // Buton rengi
-              foregroundColor: Colors.white, // Yazı rengi
-              padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30), // Daha yuvarlak
               ),
-              elevation: 5, // Gölgeli efekt
             ),
           ),
         ),
-      ),
     );
   }
 

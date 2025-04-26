@@ -114,32 +114,38 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
               builder: (context, constraints) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: ElevatedButton(
-                    onPressed: selectedCarType == null
-                        ? null
-                        : () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => QuestionScreen(
-                            vehicleType: 'Araba',
-                            carType: selectedCarType!,
+                  child: SizedBox(
+                    width: double.infinity, // Ekran genişliğini tamamen kaplasın
+                    child: ElevatedButton(
+                      onPressed: selectedCarType == null
+                          ? null
+                          : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => QuestionScreen(
+                              vehicleType: 'Araba',
+                              carType: selectedCarType!,
+                            ),
                           ),
+                        );
+                      },
+                      child: Text(
+                        'Devam Et',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
-                      );
-                    },
-                    child: Text('Devam Et'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: constraints.maxWidth * 0.4, // Ekrana göre genişlik
-                        vertical: 15,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        elevation: 5,
+                        padding: EdgeInsets.symmetric(vertical: 15.0), // Yüksek dikey padding
                       ),
-                      elevation: 5,
                     ),
                   ),
                 );

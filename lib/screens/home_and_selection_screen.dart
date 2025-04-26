@@ -50,9 +50,11 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
 
   void goToNextPage() {
     if (selectedVehicleType == "car") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => ArabaTur()));
+      Navigator.push(
+          context, MaterialPageRoute(builder: (context) => ArabaTur()));
     } else if (selectedVehicleType == "motorcycle") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => MotosikletTur()));
+      Navigator.push(
+          context, MaterialPageRoute(builder: (context) => MotosikletTur()));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Lütfen bir araç türü seçin.")),
@@ -62,9 +64,11 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
 
   void _onItemTapped(int index) {
     setState(() {
-      _selectedIndex = index;  // Animasyonu başlatacak şekilde index'i güncelle
+      _selectedIndex = index;
     });
   }
+
+  // ... üst kısım aynı kalıyor (importlar ve class tanımları)
 
   @override
   Widget build(BuildContext context) {
@@ -133,132 +137,148 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
         ),
       )
           : _selectedIndex == 1
-          ? Stack(
-        children: [
-          if (showTopText)
-            Positioned(
-              top: 60,
-              left: 20,
-              right: 20,
-              child: SlideTransition(
-                position: _offsetAnimation,
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: Column(
-                    children: [
-                      Text(
-                        "Araştırdığınız aracı seçin ve size en uygun aracı bulmaya hemen başlayın",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
+          ? SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SizedBox(height: 60),
+                    SlideTransition(
+                      position: _offsetAnimation,
+                      child: FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Container(
+                          margin: EdgeInsets.symmetric(horizontal: 20),
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 15,
+                                spreadRadius: 5,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.info_outline, color: Colors.blue, size: 40),
+                              SizedBox(height: 15),
+                              Text(
+                                "Araştırdığınız aracı seçin ve size en uygun aracı bulmaya hemen başlayın",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black87,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 40),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Araba butonu
-                          AnimatedScale(
-                            scale: selectedVehicleType == "car" ? 1.1 : 1.0,
-                            duration: Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                setState(() {
-                                  selectedVehicleType = "car";
-                                });
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: selectedVehicleType == "car"
-                                    ? Colors.blue.shade100
-                                    : Colors.white,
-                                side: BorderSide(
-                                  color: selectedVehicleType == "car"
-                                      ? Colors.blue
-                                      : Colors.grey,
-                                  width: 2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                                padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                              ),
-                              child: Text(
-                                "🚗 Araba",
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          // Motosiklet butonu
-                          AnimatedScale(
-                            scale: selectedVehicleType == "motorcycle" ? 1.1 : 1.0,
-                            duration: Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                setState(() {
-                                  selectedVehicleType = "motorcycle";
-                                });
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: selectedVehicleType == "motorcycle"
-                                    ? Colors.blue.shade100
-                                    : Colors.white,
-                                side: BorderSide(
-                                  color: selectedVehicleType == "motorcycle"
-                                      ? Colors.blue
-                                      : Colors.grey,
-                                  width: 2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                                padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                              ),
-                              child: Text(
-                                "🏍️ Motosiklet",
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          if (showTopText)
-            Positioned(
-              bottom: 100,
-              left: 0,
-              right: 0,
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _offsetAnimation,
-                  child: Center(
-                    child: ElevatedButton(
-                      onPressed: selectedVehicleType != null ? goToNextPage : null,
-                      child: Text("Devam"),
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
                       ),
                     ),
-                  ),
+                    SizedBox(height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedScale(
+                          scale: selectedVehicleType == "car" ? 1.1 : 1.0,
+                          duration: Duration(milliseconds: 250),
+                          curve: Curves.easeOut,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                selectedVehicleType = "car";
+                              });
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: selectedVehicleType == "car"
+                                  ? Colors.blue.shade100
+                                  : Colors.white,
+                              side: BorderSide(
+                                color: selectedVehicleType == "car" ? Colors.blue : Colors.grey,
+                                width: 2,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                            ),
+                            child: Text(
+                              "🚗 Araba",
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 16),
+                        AnimatedScale(
+                          scale: selectedVehicleType == "motorcycle" ? 1.1 : 1.0,
+                          duration: Duration(milliseconds: 250),
+                          curve: Curves.easeOut,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                selectedVehicleType = "motorcycle";
+                              });
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: selectedVehicleType == "motorcycle"
+                                  ? Colors.blue.shade100
+                                  : Colors.white,
+                              side: BorderSide(
+                                color: selectedVehicleType == "motorcycle" ? Colors.blue : Colors.grey,
+                                width: 2,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                            ),
+                            child: Text(
+                              "🏍️ Motosiklet",
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-        ],
-      )
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: selectedVehicleType != null ? goToNextPage : null,
+                  child: Text(
+                    "Devam",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500, // burayı değiştirdik!
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 18),
+                  ),
+                ),
+              ),
 
+            ),
+          ],
+        ),
+      )
           : _selectedIndex == 2
-          ? Center(child: Text("Blog Sayfası")) // Blog sayfası
+          ? Center(child: Text("Blog Sayfası"))
           : _selectedIndex == 3
-          ? Center(child: Text("Profil Sayfası")) // Profil sayfası
+          ? Center(child: Text("Profil Sayfası"))
           : SizedBox.shrink(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
@@ -274,4 +294,5 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
       ),
     );
   }
+
 }

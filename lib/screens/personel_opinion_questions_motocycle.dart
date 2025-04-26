@@ -81,6 +81,8 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width; // Ekran genişliğini aldık
+
     return Scaffold(
       appBar: AppBar(
         title: Text("Kişisel Görüşler"),
@@ -108,23 +110,23 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
 
             Spacer(),
 
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20.0),
-                child: ElevatedButton(
-                  onPressed: _onContinue,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
-                    minimumSize: Size(150, 50), // Butonun minimum boyutları
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    elevation: 5,
-                    backgroundColor: Colors.blue,
+            SizedBox(
+              width: double.infinity, // Ekranın tüm genişliğini kullan
+              child: ElevatedButton(
+                onPressed: _onContinue,
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 18), // Dikey padding sabit
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30), // Yumuşak köşeler
                   ),
-                  child: Text(
-                    'Devam',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  elevation: 5,
+                  backgroundColor: Colors.blue,
+                ),
+                child: Text(
+                  'Devam',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500, // Diğer butonlarla aynı
                   ),
                 ),
               ),
