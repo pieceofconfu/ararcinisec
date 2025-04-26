@@ -69,13 +69,13 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                   return Padding(
                     padding: EdgeInsets.symmetric(vertical: 8.0),
                     child: FadeTransition(
-                      opacity: _fadeAnimation, // Fade animasyonunu ekledik
+                      opacity: _fadeAnimation,
                       child: AnimatedScale(
-                        scale: isSelected ? 1.05 : 1.0, // %5 büyütme
-                        duration: Duration(milliseconds: 150), // Animasyon süresi
-                        curve: Curves.easeInOut, // Yumuşak geçiş
-                        child: Container( // Buton dışına eklenmiş container
-                          padding: EdgeInsets.symmetric(horizontal: 16.0), // Butonları biraz dışarı alacak
+                        scale: isSelected ? 1.05 : 1.0,
+                        duration: Duration(milliseconds: 150),
+                        curve: Curves.easeInOut,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16.0),
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
@@ -110,12 +110,16 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                 },
               ),
             ),
+// Liste ile buton arasına boşluk
+            SizedBox(height: 20),
+
+// "Devam Et" Butonu
             LayoutBuilder(
               builder: (context, constraints) {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(vertical: 20), // Eskiden 10.0'du, şimdi sıfır
                   child: SizedBox(
-                    width: double.infinity, // Ekran genişliğini tamamen kaplasın
+                    width: double.infinity,
                     child: ElevatedButton(
                       onPressed: selectedCarType == null
                           ? null
@@ -133,7 +137,7 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                       child: Text(
                         'Devam Et',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 19,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -144,7 +148,7 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                           borderRadius: BorderRadius.circular(30),
                         ),
                         elevation: 5,
-                        padding: EdgeInsets.symmetric(vertical: 15.0), // Yüksek dikey padding
+                        padding: EdgeInsets.symmetric(vertical: 18.0),
                       ),
                     ),
                   ),

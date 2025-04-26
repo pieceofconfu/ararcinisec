@@ -94,7 +94,7 @@ class _LicenceTypeQuestionsScreenMotorcycleState
       ),
       // "Devam Et" butonu
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 42.0), // vertical padding değeri arttırıldı
         child: SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -113,11 +113,11 @@ class _LicenceTypeQuestionsScreenMotorcycleState
                 ),
               );
             },
-            child: Text('Devam Et'),
+            child: Text('Devam Et', style: TextStyle(fontSize: 19)),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
               foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: 16), // sadece dikey padding
+              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0), // sadece dikey padding
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(30),
               ),

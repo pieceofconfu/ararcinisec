@@ -97,7 +97,10 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
             Text("Seçilen Ehliyet Türü: ${widget.selectedLicenceType}"),
             SizedBox(height: 20),
 
-            Text("Ekstra söylemek istediğiniz bir şey var mı?", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text(
+              "Ekstra söylemek istediğiniz bir şey var mı?",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
             TextField(
               controller: _extraTextController,
               maxLines: 4,
@@ -110,23 +113,45 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
 
             Spacer(),
 
-            SizedBox(
-              width: double.infinity, // Ekranın tüm genişliğini kullan
-              child: ElevatedButton(
-                onPressed: _onContinue,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 18), // Dikey padding sabit
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30), // Yumuşak köşeler
+            SafeArea(
+              child: InkWell(
+                onTap: _onContinue,
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  width: double.infinity,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.blue, Colors.lightBlueAccent],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withOpacity(0.4),
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  elevation: 5,
-                  backgroundColor: Colors.blue,
-                ),
-                child: Text(
-                  'Devam',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500, // Diğer butonlarla aynı
+                  child: Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Devam',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, color: Colors.white),
+                      ],
+                    ),
                   ),
                 ),
               ),

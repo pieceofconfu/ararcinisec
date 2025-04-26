@@ -152,7 +152,7 @@ class _QuestionScreenState extends State<QuestionScreen> with SingleTickerProvid
                 child: Text(
                   'Devam Et',
                   style: TextStyle(
-                    fontSize: 18, // Yazı boyutu artırıldı, daha okunabilir
+                    fontSize: 19, // Yazı boyutu artırıldı, daha okunabilir
                     fontWeight: FontWeight.bold,
                   ),
                 ),

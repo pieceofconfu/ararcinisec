@@ -29,7 +29,7 @@ class _PersonelOpinionQuestionsScreenCarState
   }
 
   void _onContinue() {
-    String extraText = _extraTextController.text;
+    String extraText = _extraTextController.text.trim();
 
     if (extraText.isEmpty) {
       showDialog(
@@ -94,10 +94,14 @@ class _PersonelOpinionQuestionsScreenCarState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Seçilen Bütçe: ${widget.selectedBudget}"),
-            Text("Seçilen Vardiya: ${widget.selectedShift}"),
-            Text("Seçilen Yakıtlar: ${widget.selectedFuels.join(", ")}"),
-            Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}"),
+            Text("Seçilen Bütçe: ${widget.selectedBudget}",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text("Seçilen Şanzıman: ${widget.selectedShift}",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text("Seçilen Yakıtlar: ${widget.selectedFuels.join(", ")}",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
             SizedBox(height: 20),
 
             Text(
@@ -116,24 +120,51 @@ class _PersonelOpinionQuestionsScreenCarState
 
             Spacer(),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20.0),
-              child: ElevatedButton(
-                onPressed: _onContinue,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 15), // Küçük ekranlar için uygun padding
-                  minimumSize: Size(double.infinity, 50), // Butonun minimum yüksekliğini ve genişliğini belirliyoruz
-                  shape: RoundedRectangleBorder(
+            // Devam Butonunun Araba Sayfasına Entegre Edilmesi
+            SafeArea(
+              child: InkWell(
+                onTap: _onContinue,
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  width: double.infinity,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.blue, Colors.lightBlueAccent],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withOpacity(0.4),
+                        blurRadius: 10,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  elevation: 5,
-                ),
-                child: Text(
-                  'Devam',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  child: Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Devam',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, color: Colors.white),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
+
           ],
         ),
       ),

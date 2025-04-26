@@ -68,7 +68,7 @@ class _MotosikletTurState extends State<MotosikletTur> with SingleTickerProvider
                         duration: Duration(milliseconds: 150),
                         curve: Curves.easeInOut,
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0), // Kenar çizgisi sorununu çözer
+                          padding: EdgeInsets.symmetric(horizontal: 16.0),
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
@@ -103,7 +103,7 @@ class _MotosikletTurState extends State<MotosikletTur> with SingleTickerProvider
                 },
               ),
             ),
-            SizedBox(height: 5),
+
             ElevatedButton(
               onPressed: selectedMotorbike == null
                   ? null
@@ -118,18 +118,19 @@ class _MotosikletTurState extends State<MotosikletTur> with SingleTickerProvider
                   ),
                 );
               },
-              child: Text('Devam Et'),
+              child: Text('Devam Et', style: TextStyle(fontSize: 19)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
                 foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 15),
-                minimumSize: Size(double.infinity, 50), // genişliği tüm ekran, yüksekliği 50
+                padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 18.0),
+                minimumSize: Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
                 elevation: 5,
               ),
             ),
+            SizedBox(height: 20), // İstersen alta biraz boşluk da bırakabilirsin
 
           ],
         ),

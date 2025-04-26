@@ -33,7 +33,7 @@ class _ShiftTypeScreenState extends State<ShiftTypeScreen>
       curve: Curves.easeInOut,
     );
 
-    _controller.forward(); // Animasyonu başlat
+    _controller.forward();
   }
 
   @override
@@ -45,50 +45,47 @@ class _ShiftTypeScreenState extends State<ShiftTypeScreen>
   Widget buildShiftButton(String option) {
     final isSelected = selectedShift == option;
 
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: AnimatedScale(
-        scale: isSelected ? 1.05 : 1.0,
-        duration: Duration(milliseconds: 150),
-        curve: Curves.easeInOut,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0),
-          child: ElevatedButton(
-            onPressed: () {
-              setState(() {
-                selectedShift = option;
-              });
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
-              foregroundColor: isSelected ? Colors.blue.shade800 : Colors.black,
-              side: BorderSide(
+    return AnimatedScale(
+      scale: isSelected ? 1.05 : 1.0,
+      duration: Duration(milliseconds: 150),
+      curve: Curves.easeInOut,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10.0),
+        child: ElevatedButton(
+          onPressed: () {
+            setState(() {
+              selectedShift = option;
+            });
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
+            foregroundColor: isSelected ? Colors.blue.shade800 : Colors.black,
+            side: BorderSide(
+              color: isSelected ? Colors.blue : Colors.grey,
+              width: 2,
+            ),
+            padding: EdgeInsets.symmetric(vertical: 18, horizontal: 30),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            elevation: isSelected ? 5 : 2,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? Icons.check_circle : Icons.circle_outlined,
                 color: isSelected ? Colors.blue : Colors.grey,
-                width: 2,
               ),
-              padding: EdgeInsets.symmetric(vertical: 18, horizontal: 30),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
+              SizedBox(width: 10),
+              Text(
+                option,
+                style: TextStyle(
+                  fontSize: 18, // FontSize 18 yapıldı
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-              elevation: isSelected ? 5 : 2,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  isSelected ? Icons.check_circle : Icons.circle_outlined,
-                  color: isSelected ? Colors.blue : Colors.grey,
-                ),
-                SizedBox(width: 10),
-                Text(
-                  option,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -96,37 +93,40 @@ class _ShiftTypeScreenState extends State<ShiftTypeScreen>
   }
 
   Widget buildContinueButton() {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: AnimatedScale(
-        scale: selectedShift != null ? 1.0 : 0.98,
-        duration: Duration(milliseconds: 200),
-        child: SafeArea(
-          child: ElevatedButton(
-            onPressed: selectedShift == null
-                ? null
-                : () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => FuelTypeQuestionsScreenCar(
-                    selectedBudget: widget.selectedBudget,
-                    selectedShift: selectedShift!,
-                  ),
+    return AnimatedScale(
+      scale: selectedShift != null ? 1.0 : 0.98,
+      duration: Duration(milliseconds: 200),
+      child: SafeArea(
+        child: ElevatedButton(
+          onPressed: selectedShift == null
+              ? null
+              : () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => FuelTypeQuestionsScreenCar(
+                  selectedBudget: widget.selectedBudget,
+                  selectedShift: selectedShift!,
                 ),
-              );
-            },
-            child: Text('Devam'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 32, vertical: 15), // Horizontal padding azaltıldı
-              minimumSize: Size(double.infinity, 50), // Buton boyutunu sabitledik
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
               ),
-              elevation: 5,
+            );
+          },
+          child: Text(
+            'Devam Et',
+            style: TextStyle(
+              fontSize: 19, // FontSize 18 burada da korundu
+              fontWeight: FontWeight.w600,
             ),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.blue,
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(horizontal: 50, vertical: 18),
+            minimumSize: Size(double.infinity, 50),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            elevation: 5,
           ),
         ),
       ),

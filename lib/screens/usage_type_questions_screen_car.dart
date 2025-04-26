@@ -88,7 +88,7 @@ class _UsageTypeQuestionsScreenCarState extends State<UsageTypeQuestionsScreenCa
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -126,7 +126,7 @@ class _UsageTypeQuestionsScreenCarState extends State<UsageTypeQuestionsScreenCa
               ? Colors.grey
               : Colors.blue, // Buton rengi
           foregroundColor: Colors.white, // Buton yazı rengi
-          padding: EdgeInsets.symmetric(horizontal: 32, vertical: 15), // Yatay padding küçültüldü
+          padding: EdgeInsets.symmetric(horizontal: 50, vertical: 18), // Yatay padding küçültüldü
           minimumSize: Size(double.infinity, 50), // Minimum boyut belirlendi
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30), // Yuvarlak köşeler
@@ -134,8 +134,8 @@ class _UsageTypeQuestionsScreenCarState extends State<UsageTypeQuestionsScreenCa
           elevation: 5, // Gölgeleme efekti
         ),
         child: Text(
-          'Devam', // Buton üzerindeki metin
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600), // Yazı tipi
+          'Devam Et', // Buton üzerindeki metin
+          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600), // Yazı tipi
         ),
       ),
     );
