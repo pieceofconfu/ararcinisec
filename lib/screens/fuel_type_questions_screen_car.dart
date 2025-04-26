@@ -103,7 +103,7 @@ class _FuelTypeQuestionsScreenCarState extends State<FuelTypeQuestionsScreenCar>
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue,
             foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(horizontal: 50, vertical: 18),
+            padding: EdgeInsets.symmetric(horizontal: 60, vertical: 18),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
             ),
