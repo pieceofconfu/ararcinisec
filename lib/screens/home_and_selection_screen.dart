@@ -278,7 +278,7 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
           ? Center(child: Text("Profil Sayfası"))
           : SizedBox.shrink(),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 20),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white, // Navigation bar'ın arka plan rengini beyaz yaptık
@@ -303,7 +303,7 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
             color: Colors.grey[600],
             activeColor: Colors.black,
             tabBackgroundColor: Colors.grey.shade200,
-            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 16), // Yüksekliği artırdık
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16), // Yüksekliği artırdık
             selectedIndex: _selectedIndex,
             onTabChange: _onItemTapped,
             tabs: [
