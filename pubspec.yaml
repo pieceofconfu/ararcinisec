@@ -55,6 +55,9 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
+  - assets/car1.jpg
+  - assets/car2.jpg
+  - assets/car3.jpg
   - assets/animation_success.json
   - assets/animation_loading.json
   - assets/animation.json
