@@ -1,1 +1,1 @@
-login screen + home screen intro done
+login screen , home screen, main idea, navigator etc. done
