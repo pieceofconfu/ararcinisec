@@ -1,0 +1,277 @@
+import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart'; // Lottie animasyonu için import
+
+import 'car_type.dart';
+import 'motocycle_type.dart';
+
+class HomeAndSelectionScreen extends StatefulWidget {
+  @override
+  _HomeAndSelectionScreenState createState() => _HomeAndSelectionScreenState();
+}
+
+class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with TickerProviderStateMixin {
+  bool showTopText = false;
+  String? selectedVehicleType;
+
+  late AnimationController _controller;
+  late Animation<Offset> _offsetAnimation;
+  late Animation<double> _fadeAnimation;
+
+  int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: Duration(milliseconds: 800),
+      vsync: this,
+    );
+
+    _offsetAnimation = Tween<Offset>(begin: Offset(0.0, -0.5), end: Offset.zero)
+        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0)
+        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    Future.delayed(Duration(milliseconds: 600), () {
+      setState(() {
+        showTopText = true;
+      });
+      _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void goToNextPage() {
+    if (selectedVehicleType == "car") {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => ArabaTur()));
+    } else if (selectedVehicleType == "motorcycle") {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => MotosikletTur()));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Lütfen bir araç türü seçin.")),
+      );
+    }
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;  // Animasyonu başlatacak şekilde index'i güncelle
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: _selectedIndex == 0
+          ? SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Merhaba 👋", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              SizedBox(height: 8),
+              TextField(
+                decoration: InputDecoration(
+                  hintText: "Aracınızı Seçmenin En Kolay Yolu...",
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+              ),
+              SizedBox(height: 20),
+              Text("Featured", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 10),
+              Container(
+                height: 200,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 3,
+                  itemBuilder: (context, index) {
+                    return Container(
+                      width: 160,
+                      margin: EdgeInsets.only(right: 16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        image: DecorationImage(
+                          image: AssetImage("assets/car${index + 1}.jpg"),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            bottom: 10,
+                            left: 10,
+                            child: Text(
+                              "Car ${index + 1}",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                shadows: [Shadow(blurRadius: 10, color: Colors.black)],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      )
+          : _selectedIndex == 1
+          ? Stack(
+        children: [
+          if (showTopText)
+            Positioned(
+              top: 60,
+              left: 20,
+              right: 20,
+              child: SlideTransition(
+                position: _offsetAnimation,
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Column(
+                    children: [
+                      Text(
+                        "Araştırdığınız aracı seçin ve size en uygun aracı bulmaya hemen başlayın",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 40),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Araba butonu
+                          AnimatedScale(
+                            scale: selectedVehicleType == "car" ? 1.1 : 1.0,
+                            duration: Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                            child: OutlinedButton(
+                              onPressed: () {
+                                setState(() {
+                                  selectedVehicleType = "car";
+                                });
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: selectedVehicleType == "car"
+                                    ? Colors.blue.shade100
+                                    : Colors.white,
+                                side: BorderSide(
+                                  color: selectedVehicleType == "car"
+                                      ? Colors.blue
+                                      : Colors.grey,
+                                  width: 2,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                              ),
+                              child: Text(
+                                "🚗 Araba",
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 16),
+                          // Motosiklet butonu
+                          AnimatedScale(
+                            scale: selectedVehicleType == "motorcycle" ? 1.1 : 1.0,
+                            duration: Duration(milliseconds: 250),
+                            curve: Curves.easeOut,
+                            child: OutlinedButton(
+                              onPressed: () {
+                                setState(() {
+                                  selectedVehicleType = "motorcycle";
+                                });
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: selectedVehicleType == "motorcycle"
+                                    ? Colors.blue.shade100
+                                    : Colors.white,
+                                side: BorderSide(
+                                  color: selectedVehicleType == "motorcycle"
+                                      ? Colors.blue
+                                      : Colors.grey,
+                                  width: 2,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                              ),
+                              child: Text(
+                                "🏍️ Motosiklet",
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (showTopText)
+            Positioned(
+              bottom: 100,
+              left: 0,
+              right: 0,
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _offsetAnimation,
+                  child: Center(
+                    child: ElevatedButton(
+                      onPressed: selectedVehicleType != null ? goToNextPage : null,
+                      child: Text("Devam"),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      )
+
+          : _selectedIndex == 2
+          ? Center(child: Text("Blog Sayfası")) // Blog sayfası
+          : _selectedIndex == 3
+          ? Center(child: Text("Profil Sayfası")) // Profil sayfası
+          : SizedBox.shrink(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Ana Sayfa"),
+          BottomNavigationBarItem(icon: Icon(Icons.directions_car), label: "Aracını Seç"),
+          BottomNavigationBarItem(icon: Icon(Icons.article), label: "Blog"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profil"),
+        ],
+      ),
+    );
+  }
+}
