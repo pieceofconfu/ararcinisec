@@ -1,5 +1,6 @@
+import 'package:aracinisec/widgets/global_button.dart';
 import 'package:flutter/material.dart';
-import 'result_screen.dart'; // Yeni sonuç ekranını import ediyoruz
+import 'result_screen.dart'; 
 
 class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedBudget;
@@ -8,7 +9,7 @@ class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedUsageType;
 
   PersonelOpinionQuestionsScreenCar({
-    Key? key, // Key parametresi eklendi
+    Key? key, 
     required this.selectedBudget,
     required this.selectedShift,
     required this.selectedFuels,
@@ -60,7 +61,7 @@ class _PersonelOpinionQuestionsScreenCarState
         title: Text("Kişisel Görüşler"),
       ),
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0), // Alt padding sıfırlandı
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -84,30 +85,12 @@ class _PersonelOpinionQuestionsScreenCarState
               ),
             ),
 
-            Spacer(), // Butonu en alta iter
+            Spacer(),
 
-            // --- YENİLENMİŞ BUTON YAPISI ---
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20.0),
-              child: SizedBox(
-                width: double.infinity, // Butonun enine tüm alanı kaplamasını sağlar
-                child: ElevatedButton(
-                  onPressed: _getAIRecommendation,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16), // Yüksekliğini ayarlar
-                    backgroundColor: Colors.blueAccent, // Renk güncellendi
-                    foregroundColor: Colors.white, // Yazı rengi eklendi
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12), // Daha modern kenar yuvarlaklığı
-                    ),
-                    elevation: 5,
-                  ),
-                  child: Text(
-                    'Tavsiye Al',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
+            // --- YENİ GLOBAL BUTON KULLANIMI ---
+            GlobalButton(
+              text: "Tavsiye Al",
+              onPressed: _getAIRecommendation,
             ),
           ],
         ),

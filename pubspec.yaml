@@ -16,7 +16,7 @@ dependencies:
   flutter_launcher_icons: ^0.14.3
   shared_preferences: ^2.2.3
   http: ^1.2.1
-  flutter_dotenv: ^5.1.0 # <-- EKSİK PAKET BURAYA EKLENDİ
+  flutter_dotenv: ^5.1.0
 
 dev_dependencies:
   flutter_test:
@@ -27,7 +27,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - .env # .env dosyasının okunabilmesi için buraya eklenmesi gerekiyor
+    - .env 
     - assets/car1.jpg
     - assets/car2.jpg
     - assets/car3.jpg
@@ -44,6 +44,8 @@ flutter:
     - assets/button_animation.json
     - assets/animation_error.json
     - assets/araciniseclogo_slogan_siyah.png
+    - assets/logo.png
+    - assets/Internet_Connectivity.json # <-- YENİ ANİMASYON EKLENDİ
   
   fonts:
     - family: MontserratAlternates
@@ -58,9 +60,10 @@ flutter_native_splash:
   ios: true
   fullscreen: true
 
+# --- LOGO AYARLARI GÜNCELLENDİ ---
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/araciniseclogo_slogan_siyah.png"
-  adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: "assets/araciniseclogo_slogan_siyah.png"
+  image_path: "assets/logo.png"  # <-- YENİ LOGO YOLU
+  adaptive_icon_background: "#ffffff"  
+  adaptive_icon_foreground: "assets/logo.png" # <-- YENİ LOGO YOLU

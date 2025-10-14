@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/global_button.dart'; // Global butonu import ediyoruz
 import 'result_screen.dart'; 
 import 'blog_screen.dart';
 import 'car_type.dart';
@@ -72,13 +73,11 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
     return vehicleNames.join(', ');
   }
   
-  // DÜZELTİLMİŞ FONKSİYON
   void _showLastResult(){
     if (_rawResponse != null) {
        Navigator.push(
         context,
         MaterialPageRoute(
-          // ResultScreen'i, hafızadaki hazır cevapla çağırıyoruz.
           builder: (context) => ResultScreen(rawResponse: _rawResponse!),
         ),
       );
@@ -112,7 +111,8 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
     return Scaffold(
       backgroundColor: Colors.white,
       body: _selectedIndex == 0
-          ? SafeArea(
+          ? // ... (Ana Sayfa sekmesi aynı kalıyor)
+          SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -176,7 +176,6 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
                     ),
                     SizedBox(height: 10),
                     ElevatedButton.icon(
-                      // DÜZELTİLMİŞ BUTON
                       onPressed: _showLastResult, 
                       icon: Icon(Icons.history, size: 18),
                       label: Text("Sonucu Tekrar Görüntüle"),
@@ -224,7 +223,7 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
         ),
       )
           : _selectedIndex == 1
-          ? 
+          ? // --- ARAÇ SEÇİM SEKMESİ GÜNCELLENDİ ---
           SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -251,6 +250,7 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
+                            // Araba butonu (Bu bir seçim butonu olduğu için GlobalButton kullanılmadı)
                             AnimatedScale(
                               scale: selectedVehicleType == "car" ? 1.1 : 1.0,
                               duration: Duration(milliseconds: 250),
@@ -283,6 +283,7 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
                               ),
                             ),
                             SizedBox(width: 16),
+                            // Motosiklet butonu (Bu bir seçim butonu olduğu için GlobalButton kullanılmadı)
                             AnimatedScale(
                               scale: selectedVehicleType == "motorcycle" ? 1.1 : 1.0,
                               duration: Duration(milliseconds: 250),
@@ -321,20 +322,11 @@ class _HomeAndSelectionScreenState extends State<HomeAndSelectionScreen> with Ti
                   ),
                 ),
                 SizedBox(height: 100),
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _offsetAnimation,
-                    child: Center(
-                      child: ElevatedButton(
-                        onPressed: selectedVehicleType != null ? goToNextPage : null,
-                        child: Text("Devam"),
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
-                        ),
-                      ),
-                    ),
-                  ),
+                
+                // --- YENİ GLOBAL BUTON KULLANIMI ---
+                GlobalButton(
+                  text: "Devam",
+                  onPressed: selectedVehicleType != null ? goToNextPage : null,
                 ),
               ],
             ),

@@ -1,101 +1,72 @@
+import 'package:aracinisec/screens/budget_questions_screen_motocycle.dart';
+import 'package:aracinisec/widgets/global_button.dart';
 import 'package:flutter/material.dart';
-import 'budget_questions_screen_motocycle.dart';
 
 class MotosikletTur extends StatefulWidget {
   @override
   _MotosikletTurState createState() => _MotosikletTurState();
 }
 
-class _MotosikletTurState extends State<MotosikletTur> with SingleTickerProviderStateMixin {
-  String? selectedMotorbike;
+class _MotosikletTurState extends State<MotosikletTur> {
+  String? selectedMotorcycleType;
 
-  final List<Map<String, String>> motorbikeOptions = [
-    {'label': '1 - Naked – Cadde Motosikleti', 'value': 'Naked'},
-    {'label': '2 - Touring – Uzun Yol, Tur Motosikleti', 'value': 'Touring'},
-    {'label': '3 - Cruiser – Amerikan Uzun Yol Motosikleti', 'value': 'Cruiser'},
-    {'label': '4 - Enduro – Arazi ve Asfalt Motosikleti', 'value': 'Enduro'},
-    {'label': '5 - Racing – Yarış Motosikleti', 'value': 'Racing'},
-    {'label': '6 - Scooter – Küçük Tekerlekli Ulaşım Motosikleti', 'value': 'Scooter'},
+  final List<Map<String, String>> motorcycleTypes = [
+    {'label': '1 - Naked', 'value': 'Naked'},
+    {'label': '2 - Touring', 'value': 'Touring'},
+    {'label': '3 - Cruiser', 'value': 'Enduro'},
+    {'label': '4 - Enduro', 'value': 'Naked'},
+    {'label': '5 - Racing', 'value': 'Scooter'},
+    {'label': '6 - Super Sport', 'value': 'Super Sport'},
   ];
-
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _controller = AnimationController(
-      duration: Duration(seconds: 1),
-      vsync: this,
-    )..forward();
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Araç Tipini Seçiniz')),
+      appBar: AppBar(
+        title: Text('Motosiklet Tipi Seçimi'),
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              'Hangi tür bir macera arıyorsunuz?',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 20),
             Expanded(
-              child: ListView.separated(
-                itemCount: motorbikeOptions.length,
-                separatorBuilder: (context, index) => SizedBox(height: 12),
+              child: ListView.builder(
+                itemCount: motorcycleTypes.length,
                 itemBuilder: (context, index) {
-                  final bike = motorbikeOptions[index];
-                  final isSelected = selectedMotorbike == bike['value'];
+                  final type = motorcycleTypes[index];
+                  final isSelected = selectedMotorcycleType == type['value'];
                   return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: AnimatedScale(
-                        scale: isSelected ? 1.05 : 1.0,
-                        duration: Duration(milliseconds: 150),
-                        curve: Curves.easeInOut,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0), // Kenar çizgisi sorununu çözer
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
-                              foregroundColor: isSelected ? Colors.blue.shade800 : Colors.black,
-                              side: BorderSide(
-                                color: isSelected ? Colors.blue : Colors.grey,
-                                width: 2,
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 18, horizontal: 30),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              elevation: isSelected ? 5 : 2,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                selectedMotorbike = bike['value'];
-                              });
-                            },
-                            child: Text(
-                              bike['label']!,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: AnimatedScale(
+                      scale: isSelected ? 1.0 : 0.95,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          setState(() {
+                            selectedMotorcycleType = type['value'];
+                          });
+                        },
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
+                          side: BorderSide(
+                            color: isSelected ? Colors.blue : Colors.grey,
+                            width: isSelected ? 2.5 : 1.5,
                           ),
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          elevation: isSelected ? 4 : 0,
+                        ),
+                        child: Text(
+                          type['label']!,
+                          style: TextStyle(fontSize: 16, color: Colors.black87, fontWeight: FontWeight.w500),
                         ),
                       ),
                     ),
@@ -103,34 +74,21 @@ class _MotosikletTurState extends State<MotosikletTur> with SingleTickerProvider
                 },
               ),
             ),
-            SizedBox(height: 5),
-            ElevatedButton(
-              onPressed: selectedMotorbike == null
-                  ? null
-                  : () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => BudgetQuestionScreenMotocycle(
-                      vehicleType: 'Motosiklet',
-                      motorbikeType: selectedMotorbike!,
-                    ),
-                  ),
-                );
-              },
-              child: Text('Devam Et'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 15),
-                minimumSize: Size(double.infinity, 50), // genişliği tüm ekran, yüksekliği 50
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                elevation: 5,
-              ),
+            GlobalButton(
+              text: "Devam Et",
+              onPressed: selectedMotorcycleType != null
+                  ? () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BudgetQuestionsScreenMotorcycle(
+                            selectedUsageType: selectedMotorcycleType!,
+                          ),
+                        ),
+                      );
+                    }
+                  : null,
             ),
-
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:aracinisec/widgets/global_button.dart';
 import 'package:flutter/material.dart';
 import 'result_screen.dart';
 
@@ -77,27 +78,11 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
               ),
             ),
             Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _getAIRecommendation,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: Colors.blueAccent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 5,
-                  ),
-                  child: Text(
-                    'Tavsiye Al',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
+
+            // --- YENİ GLOBAL BUTON KULLANIMI ---
+            GlobalButton(
+              text: "Tavsiye Al", 
+              onPressed: _getAIRecommendation,
             ),
           ],
         ),
