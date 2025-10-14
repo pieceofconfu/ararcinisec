@@ -1,5 +1,5 @@
 import 'package:aracinisec/screens/login_screen.dart';
-import 'package:aracinisec/services/gemini_service.dart';
+import 'package:aracinisec/services/connectivity_service.dart'; // <<< GEMINI_SERVICE YERİNE YENİ SERVİS
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -29,7 +29,8 @@ class _ConnectivityCheckScreenState extends State<ConnectivityCheckScreen> {
     }
 
     try {
-      await GeminiService().getResponse("test");
+      // --- DEĞİŞİKLİK BURADA: Artık yeni ve basit servisi çağırıyoruz. ---
+      await ConnectivityService().check();
 
       if (mounted) {
         Navigator.of(context).pushReplacement(
@@ -37,6 +38,8 @@ class _ConnectivityCheckScreenState extends State<ConnectivityCheckScreen> {
         );
       }
     } catch (e) {
+      // Hatanın ne olduğunu görebilmek için konsola yazdıralım.
+      print("Connectivity Check Error: ${e.toString()}");
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -58,8 +61,7 @@ class _ConnectivityCheckScreenState extends State<ConnectivityCheckScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // --- ANİMASYON BOYUTU BÜYÜTÜLDÜ ---
-                    Lottie.asset('assets/Internet_Connectivity.json', width: 270), // 180'den 270'e çıkarıldı
+                    Lottie.asset('assets/Internet_Connectivity.json', width: 270),
                     const SizedBox(height: 24),
                     const Text(
                       'İnternet bağlantınız sıkıntılı.',

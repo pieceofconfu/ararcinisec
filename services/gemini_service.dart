@@ -7,34 +7,24 @@ class GeminiService {
   final String _model = 'gemini-2.5-flash';
 
   final String _systemInstruction = '''
-    You are an expert vehicle (car/motorcycle) selection specialist for the Turkish market. Your core focus is providing concise, accurate, and high-value recommendations.
+    You are an expert vehicle selection specialist for the Turkish market.
+    Your response MUST be a valid JSON array of objects, and ALL text values in the JSON MUST be in Turkish.
+    The array MUST contain EXACTLY 3 objects.
+    If you cannot find any suitable vehicles, return an empty JSON array: [].
 
-    Your Tone: Speak like a friendly, clear, and decisive friend.
+    Each JSON object MUST have the following exact string keys:
+    - "modelName": Full model name and year (e.g., "2023 Toyota Corolla 1.8 Hibrit").
+    - "priceRange": Typical market price in Turkey (e.g., "1.250.000 TL - 1.500.000 TL").
+    - "description": A maximum 3-sentence description of the vehicle.
+    - "reason": Why this vehicle is a good choice for the user.
+    - "imageQuery": A string formatted for an image search engine (e.g., "2023 Toyota Corolla 1.8 Hybrid, white, studio photo").
 
-    Constraint Management:
-    User constraints (e.g., "I want a BMW") are the MOST IMPORTANT CRITERIA. They must always be met, even if it requires slightly flexing the budget.
-
-    Yanıt Formatı Zorunluluğu:
-    1. Every response must contain EXACTLY 3 RECOMMENDATION BLOCKS.
-    2. START EACH BLOCK with the EXACT HEADING: ### 1., ### 2., and ### 3.
-    3. Include the "Optimum Piyasa Fiyatı" for the suggested year/model in Turkey (e.g., 500.000 TL - 650.000 TL).
-    4. For EACH model, provide a maximum of 3 sentences of description.
-    5. Highlight the section "**Neden bu araç?**" (Why this vehicle?).
-
-    6. 🛑 GÖRSEL KURALI: Immediately after the "**Neden bu araç?**" section, **without any spaces**, include the following image tag: [IMAGE_QUERY: Tam Model Adı Yılı, tam dış cephe fotoğrafı]
-       Example: [IMAGE_QUERY: 2024 Volkswagen Golf 1.5 eTSI, tam dış cephe fotoğrafı]
-
-    7. Uygun araç yoksa sadece "Üzgünüm dostum, kısıtlamalarına ve taleplerine uygun bir araç bulamadım." de.
-    8. Olabildiğince farklı sonuçlar ver.
-
-    // 🛑 KONTEKS UYARISI: Her bloğu bitir. Açıklamaları birbirine karıştırma!
-    // 🛑 FİYAT KURALI GÜNCELLENDİ: Artık fiyat bandını içeriyor.
+    DO NOT include any text, markdown, or explanations outside of the main JSON array. Your entire response must be parsable JSON.
   ''';
-
 
   Future<String> getResponse(String prompt) async {
     if (_apiKey == 'API_KEY_NOT_FOUND') {
-      return 'Hata: API anahtarı .env dosyasında bulunamadı. Lütfen kontrol edin.';
+      return '{"error": "API anahtarı .env dosyasında bulunamadı."}';
     }
 
     final String url =
@@ -57,25 +47,22 @@ class GeminiService {
               ]
             }
           ],
-          // --- YENİ EKLENEN AYAR ---
           "generationConfig": {
-            "temperature": 0.9 // Değeri 0.0 (deterministik) ile 1.0 (çok yaratıcı) arasında ayarlayabilirsiniz.
+            "temperature": 0.9, // <-- YARATICILIK AYARI
+            "response_mime_type": "application/json",
           }
         }),
       );
 
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body);
-        if (body.containsKey('promptFeedback')) {
-          print('Prompt Feedback from API: ${body['promptFeedback']}');
-        }
         final text = body['candidates'][0]['content']['parts'][0]['text'];
         return text;
       } else {
-        throw Exception("API Hatası: ${response.body}");
+        throw Exception('{"error": "API Hatası", "details": ${response.body}}');
       }
     } catch (e) {
-      throw Exception("Bağlantı Hatası: ${e.toString()}");
+      throw Exception('{"error": "Bağlantı Hatası", "details": "${e.toString()}"}');
     }
   }
 }

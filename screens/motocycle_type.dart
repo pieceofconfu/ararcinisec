@@ -13,9 +13,9 @@ class _MotosikletTurState extends State<MotosikletTur> {
   final List<Map<String, String>> motorcycleTypes = [
     {'label': '1 - Naked', 'value': 'Naked'},
     {'label': '2 - Touring', 'value': 'Touring'},
-    {'label': '3 - Cruiser', 'value': 'Enduro'},
-    {'label': '4 - Enduro', 'value': 'Naked'},
-    {'label': '5 - Racing', 'value': 'Scooter'},
+    {'label': '3 - Cruiser', 'value': 'Cruiser'},
+    {'label': '4 - Enduro', 'value': 'Enduro'},
+    {'label': '5 - Racing', 'value': 'Racing'},
     {'label': '6 - Super Sport', 'value': 'Super Sport'},
   ];
 

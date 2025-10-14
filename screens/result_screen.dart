@@ -1,16 +1,20 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/gemini_service.dart';
-import '../services/unsplash_service.dart'; // Unsplash servisi
+import '../services/imagine_service.dart';
 import 'package:lottie/lottie.dart';
-import 'home_and_selection_screen.dart'; // Ana sayfaya dönüş için gerekli
+import 'home_and_selection_screen.dart';
+import '../widgets/global_button.dart';
 
-// Veri Modeli: Her bir araç önerisini ve görsel URL'sini tutar.
 class RecommendationItem {
   final String description;
-  final String? imageUrl;
+  final String? localImagePath;
 
-  RecommendationItem(this.description, {this.imageUrl});
+  RecommendationItem(this.description, {this.localImagePath});
 }
 
 class ResultScreen extends StatefulWidget {
@@ -18,7 +22,6 @@ class ResultScreen extends StatefulWidget {
   final String? rawResponse;
 
   const ResultScreen({this.prompt, this.rawResponse, super.key})
-  // İkisinden biri mutlaka dolu olmalı
       : assert(prompt != null || rawResponse != null);
 
   @override
@@ -27,7 +30,7 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   final GeminiService _geminiService = GeminiService();
-  final UnsplashService _unsplashService = UnsplashService();
+  final ImagineService _imagineService = ImagineService();
 
   List<RecommendationItem> _recommendations = [];
   bool _loading = true;
@@ -41,25 +44,12 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _loadData() async {
     try {
-      String rawResponse;
-
-      // 1. KONTROL: Hazır cevap mı var, yoksa yeni istek mi yapılacak?
       if (widget.rawResponse != null) {
-        // Geçmişten geliyorsa, hazır cevabı kullan.
-        rawResponse = widget.rawResponse!;
+        await _loadFromCache(widget.rawResponse!);
       } else {
-        // Yeni arama ise, API'ye istek gönder.
-        rawResponse = await _geminiService.getResponse(widget.prompt!);
-        await _saveResultToHistory(rawResponse);
+        final rawJsonResponse = await _geminiService.getResponse(widget.prompt!);
+        await _fetchAndCacheResults(rawJsonResponse);
       }
-
-      // 2. Cevabı ekranda göstermek için işle (Ayrıştırma)
-      final recommendations = await _parseAndFetchImages(rawResponse);
-
-      setState(() {
-        _recommendations = recommendations;
-        _loading = false;
-      });
     } catch (e) {
       setState(() {
         _errorMessage = e.toString();
@@ -68,69 +58,89 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
-  // Geçmişe kaydetme metodu (Basitçe ilk aracı kaydeder)
-  Future<void> _saveResultToHistory(String rawResponse) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString('last_recommendation_summary', rawResponse);
-
-    // Geçmişte gösterilmek üzere ilk aracın adını yakala
-    final RegExp blockRegex = RegExp(r'###\s*1\.\s*(.*?)\n');
-    final match = blockRegex.firstMatch(rawResponse);
-    if (match != null) {
-      final firstCarName = match.group(1)?.trim() ?? 'Tavsiye';
-      await prefs.setString('featured_car_image_key', firstCarName);
-    }
-  }
-
-  // 🛑 GÜVENİLİR AYRIŞTIRMA METODU (Eksik Kart sorununu çözer)
-  Future<List<RecommendationItem>> _parseAndFetchImages(String rawResponse) async {
+  Future<void> _loadFromCache(String cachedJson) async {
+    final List<dynamic> results = jsonDecode(cachedJson);
     final List<RecommendationItem> items = [];
 
-    // RegEx'i kullanarak metni ### X. başlıklarından bölüyoruz.
-    // Bu, metin formatı sapmalarına karşı daha dayanıklıdır.
-    final List<String> blocks = rawResponse
-        .split(RegExp(r'(?=###\s*\d\.)')) // ###X. Gördüğü yerden metni böler
-        .where((s) => s.isNotEmpty)
-        .toList();
-
-    // Eğer ilk blokta sadece bir karşılama metni varsa (ve 3'ten fazla blok varsa), ilkini at.
-    if (blocks.length > 3 && !blocks[0].trim().startsWith("###")) {
-      blocks.removeAt(0);
+    for (final item in results) {
+      items.add(RecommendationItem(
+        item['description'] as String,
+        localImagePath: item['localImagePath'] as String?,
+      ));
     }
 
-    final RegExp imageQueryRegex = RegExp(r'\[IMAGE_QUERY:\s*(.*?)\]');
+    setState(() {
+      _recommendations = items;
+      _loading = false;
+    });
+  }
 
-    for (final String blockText in blocks) {
-      // 'Üzgünüm dostum...' mesajını tek bir blok olarak ele al.
-      if (blockText.contains("Üzgünüm dostum")) {
-        items.add(RecommendationItem(blockText));
-        continue;
-      }
+  // --- BU FONKSİYON GÜNCELLENDİ ---
+  Future<void> _fetchAndCacheResults(String rawJsonResponse) async {
+    final List<dynamic> results = jsonDecode(rawJsonResponse);
+    final List<RecommendationItem> itemsOnScreen = [];
+    final List<Map<String, String?>> itemsToCache = []; 
 
-      final imageMatch = imageQueryRegex.firstMatch(blockText);
-      final String? imageQuery = imageMatch?.group(1)?.trim();
-      final String cleanText = blockText.replaceAll(imageQueryRegex, '').trim();
+    if (results.isEmpty) {
+      setState(() {
+        _recommendations = [RecommendationItem("Üzgünüm dostum, bu kriterlere uygun bir araç bulamadım.")];
+        _loading = false;
+      });
+      return;
+    }
 
-      String? imageUrl;
+    // --- YENİLİK: HER ARAMA İÇİN BENZERSİZ BİR ZAMAN DAMGASI OLUŞTUR ---
+    final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+
+    int imageIndex = 0;
+    for (final item in results) {
+      final modelName = item['modelName'] as String? ?? 'İsimsiz Model';
+      final priceRange = item['priceRange'] as String? ?? 'Fiyat Belirtilmemiş';
+      final description = item['description'] as String? ?? 'Açıklama yok.';
+      final reason = item['reason'] as String? ?? '';
+      final imageQuery = item['imageQuery'] as String?;
+
+      final String cardText = '**$modelName**\n\n'
+          '**Optimum Piyasa Fiyatı:** $priceRange\n\n'
+          '$description\n\n'
+          '**Neden bu araç?** $reason';
+
+      String? savedImagePath;
       if (imageQuery != null) {
-        imageUrl = await _unsplashService.searchImage(imageQuery);
+        final imageData = await _imagineService.generateImage(imageQuery);
+        if (imageData != null) {
+          final directory = await getApplicationDocumentsDirectory();
+          // --- YENİLİK: DOSYA ADINA ZAMAN DAMGASI EKLENDİ ---
+          final filePath = '${directory.path}/rec_${timestamp}_$imageIndex.png';
+          final imageFile = File(filePath);
+          await imageFile.writeAsBytes(imageData);
+          savedImagePath = filePath;
+        }
       }
-
-      items.add(RecommendationItem(cleanText, imageUrl: imageUrl));
+      
+      itemsOnScreen.add(RecommendationItem(cardText, localImagePath: savedImagePath));
+      
+      itemsToCache.add({
+        'modelName': modelName,
+        'description': cardText,
+        'localImagePath': savedImagePath,
+      });
+      imageIndex++;
     }
+    
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString('last_recommendation_summary', jsonEncode(itemsToCache));
 
-    // Ayrıştırma tamamen başarısız olursa, Gemini'nin tüm yanıtını göster.
-    if (items.isEmpty) {
-      items.add(RecommendationItem(rawResponse));
-    }
-
-    return items;
+    setState(() {
+      _recommendations = itemsOnScreen;
+      _loading = false;
+    });
   }
 
   void _navigateToHome() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => HomeAndSelectionScreen()),
-          (Route<dynamic> route) => false,
+      (Route<dynamic> route) => false,
     );
   }
 
@@ -146,97 +156,45 @@ class _ResultScreenState extends State<ResultScreen> {
                 : _errorMessage != null
                 ? _buildErrorWidget()
                 : ListView.builder(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               itemCount: _recommendations.length,
               itemBuilder: (context, index) {
-                final item = _recommendations[index];
-                return _buildRecommendationCard(item);
+                return _buildRecommendationCard(_recommendations[index]);
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _navigateToHome,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: Colors.blueAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'Ana Sayfaya Dön',
-                  style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ),
+          GlobalButton(text: "Ana Sayfaya Dön", onPressed: _navigateToHome)
         ],
       ),
     );
   }
 
   Widget _buildErrorWidget() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Lottie.asset("assets/animation_error.json", width: 150),
-            SizedBox(height: 20),
-            Text(
-              'Hata: $_errorMessage',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.red),
-            ),
-          ],
-        ),
-      ),
-    );
+    return Center(child: Padding(padding: const EdgeInsets.all(24.0), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Lottie.asset("assets/animation_error.json", width: 150), const SizedBox(height: 20), Text('Hata: $_errorMessage', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.red))])));
   }
 
   Widget _buildRecommendationCard(RecommendationItem item) {
-    // 'Üzgünüm dostum...' gibi kısa mesajları Card yerine direkt metin olarak göster
-    if (item.imageUrl == null && item.description.length < 50 && item.description.contains("Üzgünüm")) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 20),
-        child: Text(item.description, style: TextStyle(fontSize: 18, fontStyle: FontStyle.italic)),
-      );
-    }
-
     return Card(
-      margin: EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 20),
       elevation: 6,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (item.imageUrl != null)
+          if (item.localImagePath != null)
             ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-              child: Image.network(
-                item.imageUrl!,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              child: Image.file(
+                File(item.localImagePath!),
                 height: 200,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                // Görsel yüklenemezse hata ekranı göster
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 100,
-                  color: Colors.grey[200],
-                  child: Center(child: Text('Görsel Yüklenemedi', style: TextStyle(color: Colors.red))),
-                ),
+                errorBuilder: (context, error, stackTrace) => Container(height: 100, color: Colors.grey[200], child: const Center(child: Text('Görsel Yüklenemedi', style: TextStyle(color: Colors.red)))),
               ),
             ),
           Padding(
             padding: const EdgeInsets.all(12.0),
-            child: SelectableText( // Metni kopyalanabilir hale getirdik
-              item.description,
-              style: TextStyle(fontSize: 16, height: 1.5),
-            ),
+            child: SelectableText(item.description, style: const TextStyle(fontSize: 16, height: 1.5)),
           ),
         ],
       ),
