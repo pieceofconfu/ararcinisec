@@ -1,3 +1,4 @@
+import 'package:aracinisec/widgets/global_button.dart';
 import 'package:flutter/material.dart';
 import 'budget_questions_screen_car.dart';
 
@@ -22,7 +23,6 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
     {'label': '10 - Minivan Kasa Tipi', 'value': 'Minivan'},
   ];
 
-  // Animasyon controller'ı
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
 
@@ -30,24 +30,22 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
   void initState() {
     super.initState();
 
-    // Animasyon controller'ını başlatıyoruz
     _controller = AnimationController(
       duration: Duration(seconds: 1),
       vsync: this,
-    )..forward(); // Animasyonu başlatıyoruz
+    )..forward();
 
-    // Fade animasyonu (görünürlük animasyonu)
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.easeInOut, // Animasyon tipi
+        curve: Curves.easeInOut,
       ),
     );
   }
 
   @override
   void dispose() {
-    _controller.dispose(); // Belleği temizlemek için controller'ı dispose ediyoruz
+    _controller.dispose();
     super.dispose();
   }
 
@@ -56,7 +54,7 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
     return Scaffold(
       appBar: AppBar(title: Text('Kasa Tipini Seçiniz')),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           children: [
             Expanded(
@@ -66,42 +64,39 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                 itemBuilder: (context, index) {
                   final car = carTypes[index];
                   final isSelected = selectedCarType == car['value'];
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: AnimatedScale(
-                        scale: isSelected ? 1.05 : 1.0,
-                        duration: Duration(milliseconds: 150),
-                        curve: Curves.easeInOut,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
-                              foregroundColor: isSelected ? Colors.blue.shade800 : Colors.black,
-                              side: BorderSide(
-                                color: isSelected ? Colors.blue : Colors.grey,
-                                width: 2,
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 18, horizontal: 30),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              elevation: isSelected ? 5 : 2,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                selectedCarType = car['value'];
-                              });
-                            },
-                            child: Text(
-                              car['label']!,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                  return FadeTransition(
+                    opacity: _fadeAnimation,
+                    // --- YENİ ANİMASYON MANTIĞI ---
+                    child: AnimatedScale(
+                      // Seçili olan normal boyutta, diğerleri biraz küçük.
+                      // Bu sayede büyüme efekti korunur ama taşma sorunu çözülür.
+                      scale: isSelected ? 1.0 : 0.95,
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: isSelected ? Colors.blue.shade100 : Colors.white,
+                          foregroundColor: isSelected ? Colors.blue.shade800 : Colors.black,
+                          side: BorderSide(
+                            color: isSelected ? Colors.blue : Colors.grey.shade400,
+                            width: isSelected ? 2.5 : 1.5,
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          elevation: isSelected ? 4 : 0,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            selectedCarType = car['value'];
+                          });
+                        },
+                        child: Text(
+                          car['label']!,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -110,50 +105,20 @@ class _ArabaTurState extends State<ArabaTur> with SingleTickerProviderStateMixin
                 },
               ),
             ),
-// Liste ile buton arasına boşluk
-            SizedBox(height: 20),
-
-// "Devam Et" Butonu
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20), // Eskiden 10.0'du, şimdi sıfır
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: selectedCarType == null
-                          ? null
-                          : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => QuestionScreen(
-                              vehicleType: 'Araba',
-                              carType: selectedCarType!,
-                            ),
+            GlobalButton(
+              text: "Devam Et",
+              onPressed: selectedCarType == null
+                  ? null
+                  : () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BudgetQuestionsScreenCar(
+                            selectedUsageType: selectedCarType!,
                           ),
-                        );
-                      },
-                      child: Text(
-                        'Devam Et',
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        elevation: 5,
-                        padding: EdgeInsets.symmetric(vertical: 18.0),
-                      ),
-                    ),
-                  ),
-                );
-              },
+                      );
+                    },
             ),
           ],
         ),

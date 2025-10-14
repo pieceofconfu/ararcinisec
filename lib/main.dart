@@ -1,11 +1,16 @@
+import 'package:aracinisec/screens/connectivity_check_screen.dart'; // YENİ KONTROL EKRANI
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart'; // artık buraya taşıdık
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-void main() {
-  runApp(MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -15,7 +20,8 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         fontFamily: 'MontserratAlternates',
       ),
-      home: LoginScreen(),
+      // UYGULAMANIN GİRİŞ NOKTASI DEĞİŞTİRİLDİ
+      home: const ConnectivityCheckScreen(),
     );
   }
 }

@@ -1,4 +1,6 @@
+import 'package:aracinisec/widgets/global_button.dart';
 import 'package:flutter/material.dart';
+import 'result_screen.dart'; 
 
 class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedBudget;
@@ -7,11 +9,12 @@ class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedUsageType;
 
   PersonelOpinionQuestionsScreenCar({
+    Key? key, 
     required this.selectedBudget,
     required this.selectedShift,
     required this.selectedFuels,
     required this.selectedUsageType,
-  });
+  }) : super(key: key);
 
   @override
   _PersonelOpinionQuestionsScreenCarState createState() =>
@@ -20,7 +23,7 @@ class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
 
 class _PersonelOpinionQuestionsScreenCarState
     extends State<PersonelOpinionQuestionsScreenCar> {
-  TextEditingController _extraTextController = TextEditingController();
+  final TextEditingController _extraTextController = TextEditingController();
 
   @override
   void dispose() {
@@ -28,80 +31,44 @@ class _PersonelOpinionQuestionsScreenCarState
     super.dispose();
   }
 
-  void _onContinue() {
+  void _getAIRecommendation() {
     String extraText = _extraTextController.text.trim();
 
-    if (extraText.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text("Uyarı"),
-          content: Text(
-              "Ekstra mesaj kısmını boş bıraktınız. Yine de devam etmek istiyor musunuz?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text("Hayır"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _showContinueDialog(extraText);
-              },
-              child: Text("Evet"),
-            ),
-          ],
-        ),
-      );
-    } else {
-      _showContinueDialog(extraText);
-    }
-  }
+    final prompt = """
+    Bir araba tavsiye uzmanı olarak, aşağıdaki kriterlere göre Türkiye pazarında satılan en uygun 3 arabayı öner. 
+    Önerilerini bir liste halinde, her arabanın altına kısa bir açıklama ekleyerek yap.
 
-  void _showContinueDialog(String extraText) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("Devam Et"),
-        content: Text(
-            'Seçilen Bütçe: ${widget.selectedBudget}\n'
-                'Seçilen Şanzıman Tipi: ${widget.selectedShift}\n'
-                'Seçilen Yakıt/Yakıtlar: ${widget.selectedFuels.join(", ")}\n'
-                'Seçilen Kullanım Tipi: ${widget.selectedUsageType}\n'
-                'Ekstra Mesaj: $extraText'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text("Tamam"),
-          ),
-        ],
+    Kullanıcı Kriterleri:
+    - Bütçe: ${widget.selectedBudget}
+    - Şanzıman Tipi: ${widget.selectedShift}
+    - Yakıt Tipi/Tipleri: ${widget.selectedFuels.join(", ")}
+    - Kullanım Amacı: ${widget.selectedUsageType}
+    - Kullanıcının Ek Notları: ${extraText.isNotEmpty ? extraText : "Kullanıcı ek not belirtmedi."}
+    """;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(prompt: prompt),
       ),
     );
   }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Personel Görüş Soruları"),
+        title: Text("Kişisel Görüşler"),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Seçilen Bütçe: ${widget.selectedBudget}",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-            Text("Seçilen Şanzıman: ${widget.selectedShift}",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-            Text("Seçilen Yakıtlar: ${widget.selectedFuels.join(", ")}",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-            Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text("Seçilen Bütçe: ${widget.selectedBudget}"),
+            Text("Seçilen Şanzıman: ${widget.selectedShift}"),
+            Text("Seçilen Yakıtlar: ${widget.selectedFuels.join(", ")}"),
+            Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}"),
             SizedBox(height: 20),
 
             Text(
@@ -120,51 +87,11 @@ class _PersonelOpinionQuestionsScreenCarState
 
             Spacer(),
 
-            // Devam Butonunun Araba Sayfasına Entegre Edilmesi
-            SafeArea(
-              child: InkWell(
-                onTap: _onContinue,
-                borderRadius: BorderRadius.circular(30),
-                child: Container(
-                  width: double.infinity,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.blue, Colors.lightBlueAccent],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.blue.withOpacity(0.4),
-                        blurRadius: 10,
-                        offset: Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Devam',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_forward, color: Colors.white),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+            // --- YENİ GLOBAL BUTON KULLANIMI ---
+            GlobalButton(
+              text: "Tavsiye Al",
+              onPressed: _getAIRecommendation,
             ),
-
           ],
         ),
       ),
