@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'result_screen.dart'; // Yeni sonuç ekranını import ediyoruz
 
 class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedBudget;
@@ -7,11 +8,12 @@ class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
   final String selectedUsageType;
 
   PersonelOpinionQuestionsScreenCar({
+    Key? key, // Key parametresi eklendi
     required this.selectedBudget,
     required this.selectedShift,
     required this.selectedFuels,
     required this.selectedUsageType,
-  });
+  }) : super(key: key);
 
   @override
   _PersonelOpinionQuestionsScreenCarState createState() =>
@@ -20,7 +22,7 @@ class PersonelOpinionQuestionsScreenCar extends StatefulWidget {
 
 class _PersonelOpinionQuestionsScreenCarState
     extends State<PersonelOpinionQuestionsScreenCar> {
-  TextEditingController _extraTextController = TextEditingController();
+  final TextEditingController _extraTextController = TextEditingController();
 
   @override
   void dispose() {
@@ -28,74 +30,42 @@ class _PersonelOpinionQuestionsScreenCarState
     super.dispose();
   }
 
-  void _onContinue() {
-    String extraText = _extraTextController.text;
+  void _getAIRecommendation() {
+    String extraText = _extraTextController.text.trim();
 
-    if (extraText.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text("Uyarı"),
-          content: Text(
-              "Ekstra mesaj kısmını boş bıraktınız. Yine de devam etmek istiyor musunuz?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text("Hayır"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _showContinueDialog(extraText);
-              },
-              child: Text("Evet"),
-            ),
-          ],
-        ),
-      );
-    } else {
-      _showContinueDialog(extraText);
-    }
-  }
+    final prompt = """
+    Bir araba tavsiye uzmanı olarak, aşağıdaki kriterlere göre Türkiye pazarında satılan en uygun 3 arabayı öner. 
+    Önerilerini bir liste halinde, her arabanın altına kısa bir açıklama ekleyerek yap.
 
-  void _showContinueDialog(String extraText) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("Devam Et"),
-        content: Text(
-            'Seçilen Bütçe: ${widget.selectedBudget}\n'
-                'Seçilen Şanzıman Tipi: ${widget.selectedShift}\n'
-                'Seçilen Yakıt/Yakıtlar: ${widget.selectedFuels.join(", ")}\n'
-                'Seçilen Kullanım Tipi: ${widget.selectedUsageType}\n'
-                'Ekstra Mesaj: $extraText'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text("Tamam"),
-          ),
-        ],
+    Kullanıcı Kriterleri:
+    - Bütçe: ${widget.selectedBudget}
+    - Şanzıman Tipi: ${widget.selectedShift}
+    - Yakıt Tipi/Tipleri: ${widget.selectedFuels.join(", ")}
+    - Kullanım Amacı: ${widget.selectedUsageType}
+    - Kullanıcının Ek Notları: ${extraText.isNotEmpty ? extraText : "Kullanıcı ek not belirtmedi."}
+    """;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(prompt: prompt),
       ),
     );
   }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Personel Görüş Soruları"),
+        title: Text("Kişisel Görüşler"),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0), // Alt padding sıfırlandı
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text("Seçilen Bütçe: ${widget.selectedBudget}"),
-            Text("Seçilen Vardiya: ${widget.selectedShift}"),
+            Text("Seçilen Şanzıman: ${widget.selectedShift}"),
             Text("Seçilen Yakıtlar: ${widget.selectedFuels.join(", ")}"),
             Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}"),
             SizedBox(height: 20),
@@ -114,23 +84,28 @@ class _PersonelOpinionQuestionsScreenCarState
               ),
             ),
 
-            Spacer(),
+            Spacer(), // Butonu en alta iter
 
+            // --- YENİLENMİŞ BUTON YAPISI ---
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20.0),
-              child: ElevatedButton(
-                onPressed: _onContinue,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 15), // Küçük ekranlar için uygun padding
-                  minimumSize: Size(double.infinity, 50), // Butonun minimum yüksekliğini ve genişliğini belirliyoruz
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+              child: SizedBox(
+                width: double.infinity, // Butonun enine tüm alanı kaplamasını sağlar
+                child: ElevatedButton(
+                  onPressed: _getAIRecommendation,
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: 16), // Yüksekliğini ayarlar
+                    backgroundColor: Colors.blueAccent, // Renk güncellendi
+                    foregroundColor: Colors.white, // Yazı rengi eklendi
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12), // Daha modern kenar yuvarlaklığı
+                    ),
+                    elevation: 5,
                   ),
-                  elevation: 5,
-                ),
-                child: Text(
-                  'Devam',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  child: Text(
+                    'Tavsiye Al',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ),

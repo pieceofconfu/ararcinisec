@@ -64,7 +64,7 @@ class _BudgetQuestionScreenMotocycleState extends State<BudgetQuestionScreenMoto
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Yüksek (3.000.000 - 2.000.000)',
+                      'Yüksek (800.000 veya Daha Fazla)',
                       2000000.0,
                       3000000.0,
                     ),
@@ -73,7 +73,7 @@ class _BudgetQuestionScreenMotocycleState extends State<BudgetQuestionScreenMoto
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Orta Yüksek (2.000.000 - 1.500.000)',
+                      'Orta Yüksek (800.000 - 500.000)',
                       1500000.0,
                       2000000.0,
                     ),
@@ -82,7 +82,7 @@ class _BudgetQuestionScreenMotocycleState extends State<BudgetQuestionScreenMoto
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Orta (1.500.000 - 1.000.000)',
+                      'Orta (500.000 - 200.000)',
                       1000000.0,
                       1500000.0,
                     ),
@@ -91,7 +91,7 @@ class _BudgetQuestionScreenMotocycleState extends State<BudgetQuestionScreenMoto
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Orta Düşük (1.000.000 - 500.000)',
+                      'Orta Düşük (200.000 - 100.000)',
                       500000.0,
                       1000000.0,
                     ),
@@ -100,7 +100,7 @@ class _BudgetQuestionScreenMotocycleState extends State<BudgetQuestionScreenMoto
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Düşük (500.000 - 100.000)',
+                      'Düşük (100.000 - 0)',
                       100000.0,
                       500000.0,
                     ),

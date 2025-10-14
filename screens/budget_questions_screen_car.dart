@@ -72,7 +72,7 @@ class _QuestionScreenState extends State<QuestionScreen> with SingleTickerProvid
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: _buildBudgetButton(
-                      'Yüksek (3.000.000 - 2.000.000)',
+                      'Yüksek (2.000.000 Veya Daha Fazla)',
                       2000000.0,
                       3000000.0,
                     ),

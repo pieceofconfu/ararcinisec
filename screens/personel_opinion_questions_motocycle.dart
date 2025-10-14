@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'result_screen.dart';
 
 class PersonalOpinionQuestionsScreenMotorcycle extends StatefulWidget {
   final String selectedBudget;
@@ -6,10 +7,11 @@ class PersonalOpinionQuestionsScreenMotorcycle extends StatefulWidget {
   final String selectedLicenceType;
 
   PersonalOpinionQuestionsScreenMotorcycle({
+    Key? key,
     required this.selectedBudget,
     required this.selectedUsageType,
     required this.selectedLicenceType,
-  });
+  }) : super(key: key);
 
   @override
   _PersonalOpinionQuestionsScreenMotorcycleState createState() =>
@@ -18,7 +20,7 @@ class PersonalOpinionQuestionsScreenMotorcycle extends StatefulWidget {
 
 class _PersonalOpinionQuestionsScreenMotorcycleState
     extends State<PersonalOpinionQuestionsScreenMotorcycle> {
-  TextEditingController _extraTextController = TextEditingController();
+  final TextEditingController _extraTextController = TextEditingController();
 
   @override
   void dispose() {
@@ -26,55 +28,24 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
     super.dispose();
   }
 
-  void _onContinue() {
+  void _getAIRecommendation() {
     String extraText = _extraTextController.text.trim();
 
-    if (extraText.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text("Uyarı"),
-          content: Text("Ekstra mesaj kısmını boş bıraktınız. Yine de devam etmek istiyor musunuz?"),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text("Hayır"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _showContinueDialog(extraText);
-              },
-              child: Text("Evet"),
-            ),
-          ],
-        ),
-      );
-    } else {
-      _showContinueDialog(extraText);
-    }
-  }
+    final prompt = """
+    Bir motosiklet tavsiye uzmanı olarak, aşağıdaki kriterlere göre Türkiye pazarında satılan en uygun 3 motosikleti öner. 
+    Önerilerini bir liste halinde, her motosikletin altına kısa bir açıklama ekleyerek yap.
 
-  void _showContinueDialog(String extraText) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("Devam Et"),
-        content: Text(
-            'Seçilen Bütçe: ${widget.selectedBudget}\n'
-                'Seçilen Kullanım Tipi: ${widget.selectedUsageType}\n'
-                'Seçilen Ehliyet Türü: ${widget.selectedLicenceType}\n'
-                'Ekstra Mesaj: $extraText'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text("Tamam"),
-          ),
-        ],
+    Kullanıcı Kriterleri:
+    - Bütçe: ${widget.selectedBudget}
+    - Kullanım Amacı: ${widget.selectedUsageType}
+    - Ehliyet Tipi: ${widget.selectedLicenceType}
+    - Kullanıcının Ek Notları: ${extraText.isNotEmpty ? extraText : "Kullanıcı ek not belirtmedi."}
+    """;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(prompt: prompt),
       ),
     );
   }
@@ -86,7 +57,7 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
         title: Text("Kişisel Görüşler"),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -94,8 +65,8 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
             Text("Seçilen Kullanım Tipi: ${widget.selectedUsageType}"),
             Text("Seçilen Ehliyet Türü: ${widget.selectedLicenceType}"),
             SizedBox(height: 20),
-
-            Text("Ekstra söylemek istediğiniz bir şey var mı?", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text("Ekstra söylemek istediğiniz bir şey var mı?",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
             TextField(
               controller: _extraTextController,
               maxLines: 4,
@@ -105,26 +76,25 @@ class _PersonalOpinionQuestionsScreenMotorcycleState
                 contentPadding: EdgeInsets.all(10),
               ),
             ),
-
             Spacer(),
-
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20.0),
+              child: SizedBox(
+                width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _onContinue,
+                  onPressed: _getAIRecommendation,
                   style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 150, vertical: 15),
-                    minimumSize: Size(150, 50), // Butonun minimum boyutları
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    backgroundColor: Colors.blueAccent,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 5,
-                    backgroundColor: Colors.blue,
                   ),
                   child: Text(
-                    'Devam',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    'Tavsiye Al',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
